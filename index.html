@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ofertas do Dia | Amazon</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        /* --- DESIGN SYSTEM AMAZON --- */
+        :root {
+            --amz-dark: #131921;
+            --amz-light: #232f3e;
+            --amz-orange: #febd69;
+            --amz-yellow: #ffd814;
+            --amz-blue-link: #007185;
+            --amz-price: #b12704;
+            --bg-gray: #e3e6e6;
+            --white: #ffffff;
+            --text: #0F1111;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { background-color: var(--bg-gray); color: var(--text); padding-bottom: 40px; }
+
+        /* HEADER */
+        header {
+            background-color: var(--amz-dark); position: sticky; top: 0; z-index: 1000;
+            padding: 10px 0;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 10px; }
+        
+        .header-row { display: flex; align-items: center; gap: 10px; }
+        .logo { color: white; font-weight: 700; font-size: 1.3rem; letter-spacing: -0.5px; display: flex; align-items: baseline; flex-shrink: 0; }
+        .logo span { color: var(--amz-orange); font-size: 1.5rem; line-height: 0; margin-left: 2px; } 
+
+        /* Busca */
+        .search-box {
+            flex: 1; background: var(--white); border-radius: 4px; height: 40px;
+            display: flex; align-items: center; overflow: hidden;
+        }
+        .search-box input { border: none; outline: none; flex: 1; font-size: 1rem; padding-left: 10px; height: 100%; width: 100%; }
+        .search-btn { 
+            background: var(--amz-orange); width: 45px; height: 100%; border: none; 
+            display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+        }
+        .search-btn i { font-size: 1.4rem; color: #333; }
+
+        /* NAVEGAÇÃO */
+        .sub-header { background-color: var(--amz-light); padding: 10px 0; overflow-x: auto; white-space: nowrap; }
+        .sub-header::-webkit-scrollbar { display: none; }
+        .cat-link { 
+            color: white; font-size: 0.85rem; margin-right: 15px; font-weight: 500; cursor: pointer; 
+            display: inline-block; padding: 0 10px;
+        }
+        .cat-link.active { font-weight: 700; border-bottom: 2px solid white; }
+
+        /* --- NOVO BANNER PROFISSIONAL (CARROSSEL) --- */
+        .banner-container {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+        }
+        
+        .banner-track {
+            display: flex;
+            width: 100%;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
+        .banner-track::-webkit-scrollbar { display: none; }
+
+        .banner-slide {
+            min-width: 100%;
+            position: relative;
+            scroll-snap-align: center;
+            cursor: pointer;
+        }
+
+        .banner-img {
+            width: 100%;
+            display: block;
+            /* Altura Responsiva */
+            height: 220px; 
+            object-fit: cover;
+            object-position: center top;
+            transition: height 0.3s ease;
+        }
+
+        /* Degradê sobre o banner (Efeito Amazon App) */
+        .banner-overlay {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 80px; 
+            background: linear-gradient(to bottom, rgba(227, 230, 230, 0), var(--bg-gray));
+            pointer-events: none; z-index: 1;
+        }
+
+        /* Responsividade Banner */
+        @media(min-width: 600px) { .banner-img { height: 300px; } }
+        @media(min-width: 1024px) { .banner-img { height: 380px; } }
+
+        /* QUIZ CARD */
+        .quiz-card {
+            background: white; margin: -50px 10px 20px 10px; padding: 15px; 
+            z-index: 5; position: relative;
+            border-radius: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+        }
+        .quiz-info h3 { font-size: 1.1rem; font-weight: 700; }
+        .quiz-info p { font-size: 0.85rem; color: #565959; }
+        .quiz-icon { color: var(--amz-blue-link); font-size: 1.5rem; }
+
+        /* GRID - Responsividade Reforçada */
+        .grid-title { font-size: 1.3rem; font-weight: 700; margin: 0 15px 15px 15px; z-index: 2; position: relative; }
+        
+        .grid {
+            display: grid; 
+            grid-template-columns: repeat(2, 1fr); /* Mobile: 2 colunas */
+            gap: 12px; margin: 0 10px; z-index: 2; position: relative;
+        }
+
+        /* Breakpoints para telas maiores */
+        @media(min-width: 600px) {
+            .grid { grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        }
+        @media(min-width: 900px) {
+            .grid { grid-template-columns: repeat(4, 1fr); }
+        }
+        @media(min-width: 1200px) {
+            .grid { grid-template-columns: repeat(5, 1fr); }
+        }
+
+        .card {
+            background: white; border-radius: 4px; overflow: hidden; display: flex; flex-direction: column;
+            cursor: pointer; border: 1px solid #ddd; transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.15); border-color: #ccc; }
+        
+        .card-img-box {
+            width: 100%; aspect-ratio: 1/1; padding: 20px; display: flex; align-items: center; justify-content: center;
+            background: #fff;
+        }
+        .card-img { max-width: 100%; max-height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+
+        .card-body { padding: 10px 12px 15px 12px; flex: 1; display: flex; flex-direction: column; }
+        
+        .card-title {
+            font-size: 0.9rem; color: var(--text); line-height: 1.4; height: 3.6em; overflow: hidden;
+            display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; margin-bottom: 5px;
+        }
+        .rating { color: #ffa41c; font-size: 0.8rem; margin-bottom: 5px; display: flex; align-items: center; }
+        
+        .price-row { display: flex; align-items: baseline; gap: 2px; color: var(--text); }
+        .currency { font-size: 0.7rem; position: relative; top: -5px; }
+        .price-whole { font-size: 1.5rem; font-weight: 700; }
+        .price-fraction { font-size: 0.7rem; position: relative; top: -5px; }
+        .old-price { font-size: 0.75rem; color: #565959; text-decoration: line-through; }
+
+        .prime-badge { 
+            color: #00a8e1; font-weight: 800; font-style: italic; font-size: 0.85rem; margin-top: 5px; 
+            display: flex; align-items: center;
+        }
+        .prime-badge i { color: #ff9900; margin-left: 2px; font-size: 1rem; }
+        .delivery-text { font-size: 0.75rem; color: #565959; margin-top: auto; }
+
+        /* AJUDA */
+        .help-float {
+            position: fixed; bottom: 20px; right: 20px; background: white; color: #333;
+            padding: 10px 20px; border-radius: 30px; font-weight: 600; font-size: 0.9rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2); z-index: 2000; cursor: pointer; border: 1px solid #ddd;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5);
+            z-index: 3000; display: none; align-items: center; justify-content: center;
+        }
+        .modal-card {
+            background: white; width: 90%; max-width: 400px; padding: 25px; border-radius: 8px;
+            position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.3); text-align: center;
+        }
+        .close-btn { position: absolute; top: 10px; right: 10px; font-size: 1.5rem; color: #999; cursor: pointer; }
+        
+        .btn-amazon {
+            display: block; width: 100%; background: var(--amz-yellow); color: #0F1111; padding: 12px;
+            text-align: center; border-radius: 20px; font-weight: 600; text-decoration: none; font-size: 0.95rem;
+            box-shadow: 0 2px 5px rgba(213, 217, 217, 0.5); margin-top: 15px;
+        }
+        .quiz-item { padding: 12px; border-bottom: 1px solid #eee; text-align: left; cursor: pointer; font-size: 0.9rem; color: var(--amz-blue-link); }
+        .chat-answer { background: #f0f2f2; padding: 10px; text-align: left; font-size: 0.85rem; margin-bottom: 10px; border-radius: 4px; }
+
+        #loading { text-align: center; padding: 40px; color: #565959; }
+
+        /* Correção Zoom input IOS */
+        @media screen and (max-width: 768px) {
+            input, select, textarea { font-size: 16px !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <div class="header-row">
+                <div class="logo">amazon<span>.br</span></div>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Pesquisar Amazon.com.br">
+                    <button class="search-btn"><i class="ph-bold ph-magnifying-glass"></i></button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="sub-header">
+        <div class="container" id="cat-list"></div>
+    </div>
+
+    <div style="max-width: 1500px; margin: 0 auto;">
+        <div class="banner-container">
+            <div class="banner-track" id="bannerTrack">
+                <div class="banner-slide">
+                    <img src="IMG/banner.png" class="banner-img" alt="Banner 1" onerror="this.style.display='none'">
+                </div>
+            </div>
+            <div class="banner-overlay"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="quiz-card" onclick="abrirQuiz()">
+            <div class="quiz-info">
+                <h3>Descubra o produto ideal</h3>
+                <p>Responda e veja recomendações</p>
+            </div>
+            <i class="ph-fill ph-caret-right quiz-icon"></i>
+        </div>
+
+        <div class="grid-title">Ofertas em Destaque</div>
+
+        <div id="loading"><i class="ph ph-spinner" style="animation:spin 1s infinite; font-size: 2rem;"></i><br>Carregando...</div>
+        <style>@keyframes spin{100%{transform:rotate(360deg)}}</style>
+
+        <div class="grid" id="grid"></div>
+
+        <div id="no-results" style="display:none; text-align:center; padding:40px; color:#565959;">
+            <p>Nenhum produto encontrado.</p>
+            <u onclick="resetFiltros()" style="cursor:pointer; color:var(--amz-blue-link)">Limpar filtros</u>
+        </div>
+    </div>
+
+    <div class="help-float" onclick="abrirChat()"><i class="ph-fill ph-headset"></i> Ajuda</div>
+
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal-card" id="modal-content"></div>
+    </div>
+
+    <script>
+        // ============================================
+        // 1. LINK DA PLANILHA (COLE SEU LINK CSV AQUI)
+        // ============================================
+        const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQEjuE_tIS3n4i8veCOujlI-axxK0sC6COl7n3LrsVmkoSCKbiu7jwCkMO2TjUdwjvciQ_UaT5OX3Q-/pub?output=csv";
+
+        let produtos = [];
+
+
+        // ============================================
+        // 2. CARREGAMENTO BLINDADO
+        // ============================================
+        const grid = document.getElementById('grid');
+        const catList = document.getElementById('cat-list');
+        const loading = document.getElementById('loading');
+        const noResults = document.getElementById('no-results');
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modalContent = document.getElementById('modal-content');
+
+        async function carregarPlanilha() {
+            loading.style.display = 'block';
+            grid.innerHTML = "";
+            
+            // Timeout de segurança (3 segundos)
+            const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("Timeout")), 3000));
+
+            // Backup caso falhe
+            const backup = [
+                { id: "101", nome: "Echo Dot 5ª Geração | Smart Speaker com Alexa", cat: "Dispositivos", preco: 429.00, old: 529.00, img: "https://m.media-amazon.com/images/I/6192O9m2xlL._AC_SL1000_.jpg", link: "#" },
+                { id: "102", nome: "Apple iPhone 13 (128 GB) - Meia-noite", cat: "Celulares", preco: 3899.00, old: 5499.00, img: "https://m.media-amazon.com/images/I/613AVx005mL._AC_SL1500_.jpg", link: "#" },
+                { id: "103", nome: "Kindle 11ª Geração", cat: "Dispositivos", preco: 499.00, old: 0, img: "https://m.media-amazon.com/images/I/71B1wF4d1PL._AC_SL1500_.jpg", link: "#" },
+                { id: "104", nome: "Fritadeira Air Fryer 4L", cat: "Cozinha", preco: 399.90, old: 599.00, img: "https://m.media-amazon.com/images/I/71IP+YQoJQL._AC_SL1500_.jpg", link: "#" }
+            ];
+
+            try {
+                const fetchRequest = fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(SHEET_URL)}`);
+                
+                // Tenta buscar com limite de tempo
+                const res = await Promise.race([fetchRequest, timeout]);
+                
+                if (res.ok) {
+                    const text = await res.text();
+                    if(text.includes("<!DOCTYPE")) throw new Error("Link Inválido");
+
+                    const rows = text.split('\n').slice(1);
+                    const novos = [];
+
+                    rows.forEach(row => {
+                        // Regex para CSV
+                        const regex = /,(?=(?:(?:[^"]*"){2})*[^"]*$)/;
+                        const cols = row.split(regex);
+                        
+                        if(cols.length >= 7) {
+                            const clean = (s) => s ? s.replace(/^"|"$/g, '').trim() : '';
+                            novos.push({
+                                id: clean(cols[0]),
+                                nome: clean(cols[1]),
+                                cat: clean(cols[2]),
+                                preco: parseFloat(clean(cols[3]).replace(',', '.')),
+                                old: parseFloat(clean(cols[4]).replace(',', '.')),
+                                img: clean(cols[5]),
+                                link: clean(cols[6])
+                            });
+                        }
+                    });
+
+                    if(novos.length > 0) produtos = novos;
+                    else produtos = backup;
+                } else {
+                    produtos = backup;
+                }
+            } catch (e) {
+                console.log("Usando backup devido a erro:", e);
+                produtos = backup;
+            } finally {
+                loading.style.display = 'none';
+                render(produtos);
+                renderCats();
+            }
+        }
+
+        // 3. RENDER
+        function render(lista) {
+            grid.innerHTML = "";
+            if(!lista || lista.length === 0) { noResults.style.display='block'; return; }
+            noResults.style.display = 'none';
+
+            lista.forEach(p => {
+                let priceWhole = "0", priceFrac = "00", old = "";
+                
+                if(!isNaN(p.preco)) {
+                    const parts = p.preco.toFixed(2).split('.');
+                    priceWhole = parseInt(parts[0]).toLocaleString('pt-BR');
+                    priceFrac = parts[1];
+                    if(p.old > p.preco) old = p.old.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+                }
+
+                const imgSrc = p.img ? p.img : 'https://via.placeholder.com/150';
+
+                grid.innerHTML += `
+                <div class="card" onclick="abrirModalProduto('${p.id}')">
+                    <div class="card-img-box"><img src="${imgSrc}" class="card-img" loading="lazy" onerror="this.src='https://via.placeholder.com/200'"></div>
+                    <div class="card-body">
+                        <div class="card-title">${p.nome}</div>
+                        <div class="rating"><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star-half"></i></div>
+                        <div class="price-row">
+                            <span class="currency">R$</span>
+                            <span class="price-whole">${priceWhole}</span>
+                            <span class="price-fraction">${priceFrac}</span>
+                        </div>
+                        ${old ? `<div class="old-price">De: R$ ${old}</div>` : ''}
+                        <div class="prime-badge">prime <i class="ph-fill ph-check"></i></div>
+                        <div class="delivery-text">Entrega GRÁTIS amanhã</div>
+                    </div>
+                </div>`;
+            });
+        }
+
+        function renderCats() {
+            const cats = [...new Set(produtos.map(p => p.cat).filter(Boolean))];
+            let html = `<div class="cat-link active" onclick="filtrar('todos', this)">Todos</div>`;
+            cats.forEach(c => html += `<div class="cat-link" onclick="filtrar('${c}', this)">${c}</div>`);
+            catList.innerHTML = html;
+        }
+
+        function filtrar(cat, el) {
+            document.querySelectorAll('.cat-link').forEach(b => b.classList.remove('active'));
+            if(el) el.classList.add('active');
+            if(cat === 'todos') render(produtos);
+            else render(produtos.filter(p => p.cat === cat));
+        }
+
+        document.getElementById('searchInput').addEventListener('keyup', (e) => {
+            const val = e.target.value.toLowerCase();
+            render(produtos.filter(p => (p.nome.toLowerCase().includes(val))));
+        });
+
+        function resetFiltros() {
+            document.getElementById('searchInput').value = "";
+            filtrar('todos', document.querySelector('.cat-link'));
+        }
+
+        // 4. MODAL & CHAT
+        function abrirModalProduto(id) {
+            const p = produtos.find(x => x.id === id);
+            if(!p) return;
+            const price = p.preco.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+            
+            modalContent.innerHTML = `
+                <div class="close-btn" onclick="fecharModal()">&times;</div>
+                <div style="text-align:center; margin-bottom:15px;"><img src="${p.img}" style="height:180px; object-fit:contain;"></div>
+                <div style="font-size:1rem; font-weight:700; margin-bottom:10px; line-height:1.4;">${p.nome}</div>
+                
+                <div style="font-size:1.8rem; font-weight:500; color:#b12704;">${price}</div>
+                <div style="font-size:0.85rem; color:#007600; margin-bottom:15px;">Em estoque.</div>
+                
+                <div class="prime-badge" style="justify-content:center; margin-bottom:10px;">prime <i class="ph-fill ph-check"></i></div>
+                
+                <a href="${p.link}" target="_blank" class="btn-amazon">Comprar agora</a>
+                <div style="font-size:0.7rem; color:#565959; margin-top:10px;">Enviado e vendido por Amazon.com.br</div>`;
+            modalOverlay.style.display = 'flex';
+        }
+
+        function abrirChat() {
+            modalContent.innerHTML = `
+                <div class="close-btn" onclick="fecharModal()">&times;</div>
+                <h3 style="margin-bottom:20px;">Atendimento ao Cliente</h3>
+                
+                <div class="quiz-item" onclick="mostrarResp('pedidos')">Onde está meu pedido?</div>
+                <div id="r-pedidos" style="display:none; font-size:0.85rem; margin-bottom:10px;">Você será redirecionado para a página oficial da Amazon para rastrear.</div>
+
+                <div class="quiz-item" onclick="mostrarResp('devolucao')">Devoluções e Reembolsos</div>
+                <div id="r-devolucao" style="display:none; font-size:0.85rem; margin-bottom:10px;">A Amazon oferece política de devolução fácil de 30 dias.</div>
+
+                <div class="quiz-item" onclick="mostrarResp('contato')">Falar com um atendente</div>
+                <div id="r-contato" style="display:none; font-size:0.85rem; margin-bottom:10px;">Nosso WhatsApp: (XX) 9999-9999 (Seg-Sex)</div>
+            `;
+            modalOverlay.style.display = 'flex';
+        }
+
+        function mostrarResp(id) {
+            const el = document.getElementById('r-'+id);
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function abrirQuiz() {
+            const cats = [...new Set(produtos.map(p => p.cat).filter(Boolean))];
+            let html = `<div class="close-btn" onclick="fecharModal()">&times;</div><h3 style="margin-bottom:15px;">Navegar por Departamento</h3>`;
+            cats.forEach(c => { html += `<div class="quiz-item" onclick="filtrar('${c}'); fecharModal();">${c}</div>`; });
+            modalContent.innerHTML = html;
+            modalOverlay.style.display = 'flex';
+        }
+
+        function fecharModal() { modalOverlay.style.display = 'none'; }
+        modalOverlay.addEventListener('click', (e) => { if(e.target === modalOverlay) fecharModal(); });
+
+        // START
+        window.onload = () => { carregarPlanilha(); }
+
+    </script>
+</body>
+</html>
